@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UserProfile {
+  id                  String   @id @default("default")
+  xp                  Int      @default(0)
+  level               Int      @default(1)
+  currentStreak       Int      @default(0)
+  longestStreak       Int      @default(0)
+  weeklyRerollTickets Int      @default(1)
+  lastTicketWeek      String   @default("")
+  redemptionPending   Boolean  @default(false)
+  lastActiveDate      String?
+  simulatedDate       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model UserSettings {
+  id                 String   @id @default("default")
+  priorityCategories String   @default("[]")
+  maxDifficulty      String   @default("HuyenThoai")
+  maxMinutes         Int      @default(60)
+  morningReminder    String   @default("08:00")
+  noonReminder       String   @default("12:30")
+  eveningReminder    String   @default("20:30")
+  soundEnabled       Boolean  @default(true)
+  effectsEnabled     Boolean  @default(true)
+  darkMode           Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+}
+
+model DailyMission {
+  id              String    @id @default(cuid())
+  dateKey         String    @unique
+  ideaId          String
+  isEasierVersion Boolean   @default(false)
+  isBoss          Boolean   @default(false)
+  isRedemption    Boolean   @default(false)
+  xpPotential     Int
+  xpEarned        Int       @default(0)
+  status          String    @default("PENDING") // PENDING | IN_PROGRESS | COMPLETED | MISSED
+  stepsCompleted  String    @default("[false,false,false]")
+  startedAt       DateTime?
+  completedAt     DateTime?
+  evidence        String    @default("")
+  moodBefore      Int?
+  moodAfter       Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model FreeRandomLog {
+  id          String    @id @default(cuid())
+  ideaId      String
+  moodFilter  String?
+  status      String    @default("ACTIVE") // ACTIVE | COMPLETED
+  xpEarned    Int       @default(0)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model IdeaPreference {
+  ideaId       String   @id
+  isFavorite   Boolean  @default(false)
+  isMarkedDone Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+model JournalEntry {
+  dateKey   String   @id
+  gratitude String   @default("")
+  lesson    String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UnlockedBadge {
+  badgeId    String   @id
+  unlockedAt DateTime @default(now())
+}
+
+model CategoryStat {
+  categoryId     String @id
+  xp             Int    @default(0)
+  completedCount Int    @default(0)
+}
