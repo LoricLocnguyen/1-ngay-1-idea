@@ -81,6 +81,7 @@ Hoặc **bấm đúp trực tiếp file `start.bat`** tại thư mục gốc d�
 - Import repo GitHub, Framework Preset **Next.js**, Root Directory `./`, build command lấy từ `package.json` (`prisma generate && prisma migrate deploy && next build`).
 - Thêm biến môi trường `DATABASE_URL` và `DIRECT_URL` cho **Production** và **Preview** (khuyến nghị dùng database/branch Neon riêng cho Preview). Nếu gắn Neon qua Vercel Marketplace, kiểm tra lại tên biến Integration tạo ra và thêm `DIRECT_URL` trỏ tới chuỗi unpooled.
 - Mỗi lần push lên nhánh `main`, Vercel tự deploy lại Production.
+- Bản Production: https://1-ngay-1-idea.vercel.app
 
 ---
 
