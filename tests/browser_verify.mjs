@@ -91,13 +91,18 @@ async function takeShot(filename) {
 }
 
 async function clickButtonByText(textSubstring) {
-  const clicked = await evalJs(`(() => {
-    const btns = Array.from(document.querySelectorAll('button'));
-    const target = btns.find(b => b.innerText && b.innerText.includes(${JSON.stringify(textSubstring)}) && b.offsetParent !== null);
-    if (!target) return false;
-    target.click();
-    return true;
-  })()`);
+  // Wait until the matching button is visible AND enabled (app sets disabled while a request is in flight)
+  let clicked = false;
+  for (let attempt = 0; attempt < 50 && !clicked; attempt++) {
+    clicked = await evalJs(`(() => {
+      const btns = Array.from(document.querySelectorAll('button'));
+      const target = btns.find(b => b.innerText && b.innerText.includes(${JSON.stringify(textSubstring)}) && b.offsetParent !== null && !b.disabled);
+      if (!target) return false;
+      target.click();
+      return true;
+    })()`);
+    if (!clicked) await new Promise((r) => setTimeout(r, 100));
+  }
   assert.equal(clicked, true, `Không tìm thấy nút chứa text: ${textSubstring}`);
 }
 
@@ -306,7 +311,18 @@ try {
   await clickButtonByText("Hôm nay");
   await new Promise((r) => setTimeout(r, 400));
   const redemptionText = await evalJs("document.body.innerText");
-  assert.ok(redemptionText.includes("Nhiệm Vụ Chuộc Lỗi"), "Sau khi bỏ lỡ ngày phải kích hoạt Nhiệm Vụ Chuộc Lỗi");
+  const stateAfterSkip = await evalJs("fetch('/api/state').then(r => r.json())");
+  assert.equal(
+    stateAfterSkip.profile.redemptionPending,
+    true,
+    "Sau khi bỏ lỡ ngày phải bật cờ nhiệm vụ chuộc lỗi"
+  );
+  // Bỏ lỡ 1 ngày nhảy +2 ngày: nếu rơi đúng Chủ nhật thì banner Boss Chủ Nhật được ưu tiên hiển thị
+  assert.ok(
+    redemptionText.includes("Nhiệm Vụ Chuộc Lỗi") ||
+      redemptionText.includes("Boss Chủ Nhật"),
+    "Sau khi bỏ lỡ ngày phải hiển thị Nhiệm Vụ Chuộc Lỗi (hoặc Boss Chủ Nhật nếu rơi đúng Chủ nhật)"
+  );
 
   await clickButtonByText("Cài đặt");
   await new Promise((r) => setTimeout(r, 400));

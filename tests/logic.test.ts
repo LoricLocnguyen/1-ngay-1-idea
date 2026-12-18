@@ -3,6 +3,7 @@ import { ALL_IDEAS } from "../src/data/ideas";
 import {
   addDaysToDateKey,
   diffDaysDateKey,
+  formatBangkokDateKey,
   formatVietnameseDate,
   getBangkokClock,
   getIsoWeekKey,
@@ -30,9 +31,24 @@ import {
   xpRequiredForStep,
 } from "../src/lib/rpg";
 import { selectDailyIdea, selectFreeRandomIdea } from "../src/lib/selector";
+import { getFullAppState } from "../src/lib/stateService";
 
 async function runTests() {
   console.log("=== KIỂM TRA LOGIC HỆ THỐNG ===");
+
+  // 0. Database test must be Postgres, never SQLite
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  if (!/^postgres(ql)?:\/\//.test(dbUrl)) {
+    throw new Error(
+      "DATABASE_URL phải là chuỗi kết nối Postgres của database test (không dùng SQLite)."
+    );
+  }
+  try {
+    const parsed = new URL(dbUrl);
+    console.log(`Database test: ${parsed.hostname}:${parsed.port || 5432}${parsed.pathname}`);
+  } catch {
+    // ignore parse error; Prisma will report it
+  }
 
   // 1. Date helpers
   assert.equal(addDaysToDateKey("2026-12-17", 1), "2026-12-18");
@@ -44,6 +60,25 @@ async function runTests() {
   const sundayClock = getBangkokClock("2026-12-20");
   assert.equal(sundayClock.isSunday, true);
   assert.equal(sundayClock.dayOfWeek, 0);
+
+  // 1b. Timezone: server chạy UTC (Vercel) nhưng ngày nhiệm vụ phải theo giờ Việt Nam (Asia/Bangkok, UTC+7)
+  assert.equal(formatBangkokDateKey(new Date("2026-12-17T16:59:59Z")), "2026-12-17");
+  assert.equal(formatBangkokDateKey(new Date("2026-12-17T17:00:00Z")), "2026-12-18");
+  const bkkMidnight = getBangkokClock(null, new Date("2026-12-17T17:00:00Z"));
+  assert.equal(bkkMidnight.dateKey, "2026-12-18");
+  assert.equal(bkkMidnight.hour, 0);
+  assert.equal(bkkMidnight.minute, 0);
+  assert.equal(bkkMidnight.secondsUntilMidnight, 86400);
+  // Boss Chủ nhật theo đúng ngày Việt Nam
+  const sundayStartInUtc = getBangkokClock(null, new Date("2026-12-19T17:00:00Z"));
+  assert.equal(sundayStartInUtc.dateKey, "2026-12-20");
+  assert.equal(sundayStartInUtc.isSunday, true);
+  const stillSunday = getBangkokClock(null, new Date("2026-12-20T16:59:59Z"));
+  assert.equal(stillSunday.dateKey, "2026-12-20");
+  assert.equal(stillSunday.isSunday, true);
+  const mondayInBangkok = getBangkokClock(null, new Date("2026-12-20T17:00:00Z"));
+  assert.equal(mondayInBangkok.dateKey, "2026-12-21");
+  assert.equal(mondayInBangkok.isSunday, false);
 
   // 2. RPG helpers
   assert.equal(xpRequiredForStep(1), 100);
@@ -122,6 +157,15 @@ async function runTests() {
   try {
     await resetAllProgress();
 
+    // First run on an empty database must create default records (XP=0, Level=1, Streak=0, 1 ticket)
+    const freshState = await getFullAppState();
+    assert.equal(freshState.profile.xp, 0);
+    assert.equal(freshState.profile.level, 1);
+    assert.equal(freshState.profile.currentStreak, 0);
+    assert.equal(freshState.profile.longestStreak, 0);
+    assert.equal(freshState.profile.weeklyRerollTickets, 1);
+    assert.equal(freshState.todayMission, null);
+
     // Draw daily mission
     const s1 = await drawDailyMission();
     assert.ok(s1.todayMission, "Phải rút được nhiệm vụ hôm nay");
@@ -168,6 +212,9 @@ async function runTests() {
     await assert.rejects(() =>
       completeDailyMission({ evidence: "Bấm lại lần hai" })
     );
+    const afterDouble = await getFullAppState();
+    assert.equal(afterDouble.profile.xp, comp.state.profile.xp);
+    assert.equal(afterDouble.profile.currentStreak, 1);
 
     // Backup export/import roundtrip
     const backup = await exportBackupData();

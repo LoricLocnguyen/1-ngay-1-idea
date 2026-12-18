@@ -282,18 +282,16 @@ export async function completeDailyMission(input?: {
   }
 
   const xpAwarded = existing.xpPotential;
-  const newStreak = profile.currentStreak + 1;
-  const newLongestStreak = Math.max(profile.longestStreak, newStreak);
   const oldLevel = computeLevelInfo(profile.xp).level;
-  const newTotalXp = profile.xp + xpAwarded;
-  const newLevelInfo = computeLevelInfo(newTotalXp);
+  let newLevelInfo = computeLevelInfo(profile.xp);
 
   const validMood = (m?: number) =>
     typeof m === "number" && m >= 1 && m <= 5 ? m : undefined;
 
-  await prisma.$transaction([
-    prisma.dailyMission.update({
-      where: { id: existing.id },
+  await prisma.$transaction(async (tx) => {
+    // Claim the mission atomically so two requests cannot both award XP
+    const claimed = await tx.dailyMission.updateMany({
+      where: { id: existing.id, status: { not: "COMPLETED" } },
       data: {
         status: "COMPLETED",
         xpEarned: xpAwarded,
@@ -304,8 +302,20 @@ export async function completeDailyMission(input?: {
         moodBefore: validMood(input?.moodBefore) ?? existing.moodBefore,
         moodAfter: validMood(input?.moodAfter) ?? existing.moodAfter,
       },
-    }),
-    prisma.userProfile.update({
+    });
+    if (claimed.count === 0) {
+      throw new Error("Nhiệm vụ hôm nay đã được hoàn thành trước đó.");
+    }
+
+    const freshProfile = await tx.userProfile.findUniqueOrThrow({
+      where: { id: "default" },
+    });
+    const newStreak = freshProfile.currentStreak + 1;
+    const newLongestStreak = Math.max(freshProfile.longestStreak, newStreak);
+    const newTotalXp = freshProfile.xp + xpAwarded;
+    newLevelInfo = computeLevelInfo(newTotalXp);
+
+    await tx.userProfile.update({
       where: { id: "default" },
       data: {
         xp: newTotalXp,
@@ -315,8 +325,8 @@ export async function completeDailyMission(input?: {
         lastActiveDate: clock.dateKey,
         redemptionPending: false,
       },
-    }),
-    prisma.categoryStat.upsert({
+    });
+    await tx.categoryStat.upsert({
       where: { categoryId: idea.categoryId },
       create: {
         categoryId: idea.categoryId,
@@ -327,8 +337,8 @@ export async function completeDailyMission(input?: {
         xp: { increment: xpAwarded },
         completedCount: { increment: 1 },
       },
-    }),
-  ]);
+    });
+  });
 
   const { newlyUnlockedIds } = await evaluateAndUnlockBadges();
   const state = await getFullAppState();
@@ -390,26 +400,36 @@ export async function completeFreeRandom(logId?: string) {
 
   const xpAwarded = Math.max(20, Math.round(idea.xp * 0.5));
   const oldLevel = computeLevelInfo(profile.xp).level;
-  const newTotalXp = profile.xp + xpAwarded;
-  const newLevelInfo = computeLevelInfo(newTotalXp);
+  let newLevelInfo = computeLevelInfo(profile.xp);
 
-  await prisma.$transaction([
-    prisma.freeRandomLog.update({
-      where: { id: activeLog.id },
+  await prisma.$transaction(async (tx) => {
+    // Claim the free random log atomically so it can only be completed once
+    const claimed = await tx.freeRandomLog.updateMany({
+      where: { id: activeLog.id, status: "ACTIVE" },
       data: {
         status: "COMPLETED",
         xpEarned: xpAwarded,
         completedAt: new Date(),
       },
-    }),
-    prisma.userProfile.update({
+    });
+    if (claimed.count === 0) {
+      throw new Error("Thử thách Random tự do này đã được hoàn thành trước đó.");
+    }
+
+    const freshProfile = await tx.userProfile.findUniqueOrThrow({
+      where: { id: "default" },
+    });
+    const newTotalXp = freshProfile.xp + xpAwarded;
+    newLevelInfo = computeLevelInfo(newTotalXp);
+
+    await tx.userProfile.update({
       where: { id: "default" },
       data: {
         xp: newTotalXp,
         level: newLevelInfo.level,
       },
-    }),
-    prisma.categoryStat.upsert({
+    });
+    await tx.categoryStat.upsert({
       where: { categoryId: idea.categoryId },
       create: {
         categoryId: idea.categoryId,
@@ -420,8 +440,8 @@ export async function completeFreeRandom(logId?: string) {
         xp: { increment: xpAwarded },
         completedCount: { increment: 1 },
       },
-    }),
-  ]);
+    });
+  });
 
   const { newlyUnlockedIds } = await evaluateAndUnlockBadges();
   const state = await getFullAppState();

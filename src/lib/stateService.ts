@@ -17,54 +17,52 @@ import {
 import type { CategoryId, Difficulty } from "@/types/idea";
 
 export async function ensureUserRecords() {
-  let profile = await prisma.userProfile.findUnique({
+  const clock = getBangkokClock();
+
+  // Upsert so the first request on an empty database never fails on a race
+  const profile = await prisma.userProfile.upsert({
     where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      xp: 0,
+      level: 1,
+      currentStreak: 0,
+      longestStreak: 0,
+      weeklyRerollTickets: 1,
+      lastTicketWeek: clock.isoWeekKey,
+      redemptionPending: false,
+    },
   });
 
-  if (!profile) {
-    const clock = getBangkokClock();
-    profile = await prisma.userProfile.create({
-      data: {
-        id: "default",
-        xp: 0,
-        level: 1,
-        currentStreak: 0,
-        longestStreak: 0,
-        weeklyRerollTickets: 1,
-        lastTicketWeek: clock.isoWeekKey,
-        redemptionPending: false,
-      },
-    });
-  }
-
-  let settings = await prisma.userSettings.findUnique({
+  const settings = await prisma.userSettings.upsert({
     where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      priorityCategories: "[]",
+      maxDifficulty: "HuyenThoai",
+      maxMinutes: 60,
+      morningReminder: "08:00",
+      noonReminder: "12:30",
+      eveningReminder: "20:30",
+      soundEnabled: true,
+      effectsEnabled: true,
+      darkMode: false,
+    },
   });
 
-  if (!settings) {
-    settings = await prisma.userSettings.create({
-      data: {
-        id: "default",
-        priorityCategories: "[]",
-        maxDifficulty: "HuyenThoai",
-        maxMinutes: 60,
-        morningReminder: "08:00",
-        noonReminder: "12:30",
-        eveningReminder: "20:30",
-        soundEnabled: true,
-        effectsEnabled: true,
-        darkMode: false,
-      },
-    });
-  }
-
-  const existingStats = await prisma.categoryStat.findMany();
+  const existingStats = await prisma.categoryStat.findMany({
+    select: { categoryId: true },
+  });
   if (existingStats.length < CATEGORIES.length) {
     const existingIds = new Set(existingStats.map((s) => s.categoryId));
     for (const cat of CATEGORIES) {
       if (!existingIds.has(cat.id)) {
-        await prisma.categoryStat.create({
-          data: { categoryId: cat.id, xp: 0, completedCount: 0 },
+        await prisma.categoryStat.upsert({
+          where: { categoryId: cat.id },
+          update: {},
+          create: { categoryId: cat.id, xp: 0, completedCount: 0 },
         });
       }
     }

@@ -20,7 +20,10 @@ export function formatBangkokDateKey(date: Date = new Date()): string {
 /**
  * Get current Bangkok wall clock time components
  */
-export function getBangkokClock(simulatedDateKey?: string | null): {
+export function getBangkokClock(
+  simulatedDateKey?: string | null,
+  now: Date = new Date()
+): {
   dateKey: string;
   hour: number;
   minute: number;
@@ -30,7 +33,6 @@ export function getBangkokClock(simulatedDateKey?: string | null): {
   secondsUntilMidnight: number;
   isoWeekKey: string;
 } {
-  const now = new Date();
   const realParts = new Intl.DateTimeFormat("en-GB", {
     timeZone: BANGKOK_TZ,
     hour: "2-digit",
