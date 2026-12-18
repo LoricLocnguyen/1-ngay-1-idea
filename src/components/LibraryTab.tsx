@@ -111,13 +111,13 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
   return (
     <div className="space-y-5">
       {/* Header & Search */}
-      <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
               Thư Viện {ALL_IDEAS.length.toLocaleString("vi-VN")} Ý Tưởng
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-[15px] text-slate-500 dark:text-slate-400 sm:text-sm">
               Tìm thấy{" "}
               <strong className="text-violet-600 dark:text-violet-400">
                 {filtered.length}
@@ -138,7 +138,8 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
               resetPage();
             }}
             placeholder="Tìm theo từ khoá, tiêu đề, kỹ năng hoặc tag (vd: thiền, ngủ, giao tiếp, tài chính)..."
-            className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-3 pl-10 pr-4 text-sm outline-none focus:border-violet-500"
+            aria-label="Tìm ý tưởng"
+            className="min-h-[48px] w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-3 pl-10 pr-4 text-base outline-none focus:border-violet-500"
           />
         </div>
 
@@ -150,7 +151,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
               setCategoryFilter("ALL");
               resetPage();
             }}
-            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-3 py-1.5 text-[13px] font-semibold transition ${
               categoryFilter === "ALL"
                 ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900"
                 : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -166,7 +167,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
                 setCategoryFilter(cat.id);
                 resetPage();
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold transition ${
                 categoryFilter === cat.id
                   ? "bg-violet-600 text-white"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -179,14 +180,15 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
         </div>
 
         {/* Sub-filters */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="grid grid-cols-1 gap-2 pt-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <select
+            aria-label="Lọc theo độ khó"
             value={diffFilter}
             onChange={(e) => {
               setDiffFilter(e.target.value as Difficulty | "ALL");
               resetPage();
             }}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-base font-medium outline-none sm:w-auto sm:text-xs"
           >
             <option value="ALL">Độ khó: Tất cả</option>
             <option value="De">Dễ (50 XP)</option>
@@ -196,6 +198,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
           </select>
 
           <select
+            aria-label="Lọc theo thời gian"
             value={String(minuteFilter)}
             onChange={(e) => {
               setMinuteFilter(
@@ -203,7 +206,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
               );
               resetPage();
             }}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-base font-medium outline-none sm:w-auto sm:text-xs"
           >
             <option value="ALL">Thời gian: Tất cả</option>
             <option value="5">5 phút</option>
@@ -213,6 +216,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
           </select>
 
           <select
+            aria-label="Lọc theo trạng thái"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(
@@ -220,7 +224,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
               );
               resetPage();
             }}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-base font-medium outline-none sm:w-auto sm:text-xs"
           >
             <option value="ALL">Trạng thái: Tất cả</option>
             <option value="FAVORITE">Yêu thích ❤️</option>
@@ -229,6 +233,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
           </select>
 
           <select
+            aria-label="Sắp xếp ý tưởng"
             value={sortBy}
             onChange={(e) => {
               setSortBy(
@@ -241,7 +246,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
               );
               resetPage();
             }}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-base font-medium outline-none sm:w-auto sm:text-xs"
           >
             <option value="DEFAULT">Sắp xếp: Mặc định</option>
             <option value="XP_DESC">XP: Cao → Thấp</option>
@@ -288,7 +293,8 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
                       <button
                         type="button"
                         onClick={() => onTogglePreference(idea.id, "isFavorite")}
-                        className={`rounded-lg p-1.5 transition ${
+                        aria-label="Yêu thích"
+                        className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition ${
                           isFav
                             ? "text-rose-500 bg-rose-500/10"
                             : "text-slate-400 hover:text-rose-500"
@@ -304,7 +310,8 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
                         onClick={() =>
                           onTogglePreference(idea.id, "isMarkedDone")
                         }
-                        className={`rounded-lg p-1.5 transition ${
+                        aria-label="Đánh dấu đã làm"
+                        className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition ${
                           isDone
                             ? "text-emerald-500 bg-emerald-500/10"
                             : "text-slate-400 hover:text-emerald-500"
@@ -319,7 +326,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
                   <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition line-clamp-2">
                     {idea.title}
                   </h3>
-                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                  <p className="mt-1.5 text-[15px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed sm:text-sm">
                     {idea.description}
                   </p>
                 </div>
@@ -353,7 +360,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-[13px] font-semibold disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" /> Trước
           </button>
@@ -364,7 +371,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-[13px] font-semibold disabled:opacity-40"
           >
             Sau <ChevronRight className="h-4 w-4" />
           </button>
@@ -374,22 +381,25 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
       {/* Detail Modal */}
       {selectedIdea && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-4"
           onClick={() => setSelectedIdea(null)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 pb-5 shadow-2xl sm:rounded-3xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedIdea(null)}
-              className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Đóng chi tiết"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="flex flex-wrap items-center gap-2 pr-8">
+            <div className="flex flex-wrap items-center gap-2 pr-12">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                   CATEGORY_MAP[selectedIdea.categoryId].badgeBg
@@ -416,14 +426,14 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
               </span>
             </div>
 
-            <h3 className="mt-4 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+            <h3 className="mt-4 break-words font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
               {selectedIdea.title}
             </h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-2 text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {selectedIdea.description}
             </p>
 
-            <div className="mt-4 rounded-2xl bg-violet-500/10 border border-violet-500/20 p-4 text-sm">
+            <div className="mt-4 rounded-2xl bg-violet-500/10 border border-violet-500/20 p-4 text-[15px]">
               <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
                 Vì sao tốt?
               </p>
@@ -475,13 +485,13 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
                 ))}
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex w-full gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={() =>
                     onTogglePreference(selectedIdea.id, "isFavorite")
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-[13px] font-semibold transition sm:flex-none ${
                     favSet.has(selectedIdea.id)
                       ? "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-400"
                       : "border-slate-200 dark:border-slate-700"
@@ -499,7 +509,7 @@ export function LibraryTab({ state, onTogglePreference }: LibraryTabProps) {
                   onClick={() =>
                     onTogglePreference(selectedIdea.id, "isMarkedDone")
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-[13px] font-semibold transition sm:flex-none ${
                     doneSet.has(selectedIdea.id)
                       ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                       : "border-slate-200 dark:border-slate-700"

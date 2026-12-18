@@ -97,13 +97,13 @@ export function FreeRandomTab({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="glass-card rounded-3xl p-6">
+      <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
               Vòng Quay Random Tự Do
             </h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-[15px] text-slate-500 dark:text-slate-400 sm:text-sm">
               Muốn làm thêm thử thách ngoài nhiệm vụ ngày? Chọn trạng thái hiện
               tại và quay không giới hạn! (Nhận +50% XP thưởng)
             </p>
@@ -128,7 +128,7 @@ export function FreeRandomTab({
                 key={preset.id ?? "all"}
                 type="button"
                 onClick={() => setSelectedMood(preset.id)}
-                className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                className={`flex min-h-[56px] items-start gap-3 rounded-2xl border p-3.5 text-left transition sm:p-4 ${
                   active
                     ? "border-violet-500 bg-violet-500/10 shadow-sm ring-1 ring-violet-500/40"
                     : "border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:border-violet-400"
@@ -140,10 +140,10 @@ export function FreeRandomTab({
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="font-display text-[15px] font-bold text-slate-900 dark:text-white sm:text-sm">
                     {preset.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400 sm:text-xs">
                     {preset.desc}
                   </p>
                 </div>
@@ -157,7 +157,7 @@ export function FreeRandomTab({
             type="button"
             disabled={busy}
             onClick={handleSpin}
-            className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-violet-600 px-8 py-3.5 font-display text-base font-bold text-white shadow-lg shadow-violet-500/25 hover:brightness-110 active:scale-[0.99] disabled:opacity-60 transition"
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-violet-600 px-6 py-3.5 font-display text-[15px] font-bold text-white shadow-lg shadow-violet-500/25 hover:brightness-110 active:scale-[0.99] disabled:opacity-60 transition sm:w-auto sm:px-8 sm:text-base"
           >
             <Dices className={`h-5 w-5 ${spinning ? "animate-spin" : ""}`} />
             {busy
@@ -172,7 +172,7 @@ export function FreeRandomTab({
       {/* Active Free Random Card */}
       {activeFreeRandom && activeIdea && (
         <div
-          className={`glass-card rounded-3xl p-6 sm:p-8 ${
+          className={`glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6 md:p-8 ${
             spinning ? "animate-card-flip" : ""
           }`}
         >
@@ -207,14 +207,14 @@ export function FreeRandomTab({
             </span>
           </div>
 
-          <h3 className="mt-4 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+          <h3 className="mt-4 break-words font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
             {activeIdea.title}
           </h3>
-          <p className="mt-2 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="mt-2 text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed sm:text-base">
             {activeIdea.description}
           </p>
 
-          <div className="mt-4 rounded-2xl border border-violet-500/20 bg-violet-500/5 p-4 text-sm text-slate-700 dark:text-slate-200">
+          <div className="mt-4 rounded-2xl border border-violet-500/20 bg-violet-500/5 p-4 text-[15px] text-slate-700 dark:text-slate-200">
             <span className="font-bold text-violet-600 dark:text-violet-400">
               Lợi ích:{" "}
             </span>
@@ -240,7 +240,7 @@ export function FreeRandomTab({
                       return next;
                     });
                   }}
-                  className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${
+                  className={`flex min-h-[56px] w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition ${
                     checked
                       ? "border-emerald-500/40 bg-emerald-500/10"
                       : "border-slate-200 dark:border-slate-800 hover:border-violet-400"
@@ -256,7 +256,7 @@ export function FreeRandomTab({
                     {checked ? <Check className="h-3.5 w-3.5" /> : idx + 1}
                   </span>
                   <span
-                    className={`text-sm ${checked ? "line-through opacity-75" : ""}`}
+                    className={`break-words text-[15px] leading-relaxed ${checked ? "line-through opacity-75" : ""}`}
                   >
                     {step}
                   </span>
@@ -276,7 +276,7 @@ export function FreeRandomTab({
             type="button"
             disabled={busy}
             onClick={() => onComplete(activeFreeRandom.id)}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3.5 font-display text-base font-bold text-white shadow-lg shadow-emerald-500/20 hover:brightness-105 disabled:opacity-60 transition"
+            className="mt-5 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3.5 font-display text-[15px] font-bold text-white shadow-lg shadow-emerald-500/20 hover:brightness-105 disabled:opacity-60 transition sm:text-base"
           >
             <CheckCircle2 className="h-5 w-5" />
             Hoàn Thành Thử Thách (+{freeXp} XP)

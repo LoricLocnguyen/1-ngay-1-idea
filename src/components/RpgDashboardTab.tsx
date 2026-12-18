@@ -92,20 +92,20 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
   return (
     <div className="space-y-6">
       {/* Character RPG Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 p-6 sm:p-8 text-white shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 font-display text-2xl font-extrabold shadow-lg shadow-violet-500/30">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 p-4 text-white shadow-xl sm:rounded-3xl sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 font-display text-2xl font-extrabold shadow-lg shadow-violet-500/30 sm:h-16 sm:w-16">
               {levelInfo.level}
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-violet-200">
                 <Shield className="h-3.5 w-3.5" /> Cấp {levelInfo.level}
               </span>
-              <h2 className="mt-1 font-display text-2xl font-extrabold">
+              <h2 className="mt-1 font-display text-xl font-extrabold sm:text-2xl">
                 {levelInfo.title}
               </h2>
-              <p className="text-xs text-slate-300">
+              <p className="text-[13px] text-slate-300 sm:text-xs">
                 Tổng {profile.xp.toLocaleString("vi-VN")} XP • Hành trình{" "}
                 {profile.completedTotalCount}/{profile.totalCatalogIdeas} ý
                 tưởng ({profile.journeyPercent}%)
@@ -113,23 +113,23 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
             </div>
           </div>
 
-          <div className="flex flex-col items-end gap-3">
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-2xl bg-white/10 px-4 py-2.5">
+          <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">
+            <div className="grid w-full grid-cols-3 gap-2 text-center sm:w-auto sm:gap-3">
+              <div className="rounded-2xl bg-white/10 px-2 py-2.5 sm:px-4">
                 <p className="text-[11px] text-slate-300">Hôm nay</p>
-                <p className="font-display text-lg font-bold text-amber-300">
+                <p className="font-display text-base font-bold text-amber-300 sm:text-lg">
                   +{profile.xpToday} XP
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/10 px-4 py-2.5">
+              <div className="rounded-2xl bg-white/10 px-2 py-2.5 sm:px-4">
                 <p className="text-[11px] text-slate-300">Tuần này</p>
-                <p className="font-display text-lg font-bold text-emerald-300">
+                <p className="font-display text-base font-bold text-emerald-300 sm:text-lg">
                   +{profile.xpThisWeek} XP
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/10 px-4 py-2.5">
+              <div className="rounded-2xl bg-white/10 px-2 py-2.5 sm:px-4">
                 <p className="text-[11px] text-slate-300">Kỷ lục Streak</p>
-                <p className="font-display text-lg font-bold text-orange-300">
+                <p className="font-display text-base font-bold text-orange-300 sm:text-lg">
                   {profile.longestStreak} ngày
                 </p>
               </div>
@@ -137,7 +137,7 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25 transition"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/25 transition sm:text-xs"
             >
               {copiedSummary ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedSummary ? "Đã copy thẻ thành tích!" : "Copy thẻ thành tích hôm nay"}
@@ -165,9 +165,9 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
 
       {/* 10 RPG Stats Radar + Breakdown */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="glass-card rounded-3xl p-6 flex flex-col items-center">
-          <div className="w-full flex items-center justify-between mb-2">
-            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+        <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6 flex flex-col items-center">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               Biểu Đồ 10 Chỉ Số Nhân Vật
             </h3>
             <span className="text-xs text-slate-500">Theo XP từng nhóm</span>
@@ -227,8 +227,8 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
           </svg>
         </div>
 
-        <div className="glass-card rounded-3xl p-6">
-          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-4">
+        <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white mb-4 sm:text-lg">
             Chi Tiết 10 Lĩnh Vực
           </h3>
           <div className="space-y-3">
@@ -239,7 +239,7 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
               const pct = Math.min(100, Math.round((xp / maxCatXp) * 100));
               return (
                 <div key={cat.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[13px] sm:text-xs">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
                       <DynamicIcon name={cat.icon} className="h-3.5 w-3.5" />
                       {cat.statName}{" "}
@@ -266,14 +266,16 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
 
       {/* 84-Day Heatmap & 30-Day XP Chart */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="glass-card rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+        <div className="glass-card min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               Bản Đồ Nhiệt 12 Tuần (84 Ngày)
             </h3>
             <span className="text-xs text-slate-500">Bấm ô để xem chi tiết</span>
           </div>
 
+          <div className="flex gap-2 items-stretch overflow-x-auto pb-1">
+            <div className="min-w-[300px] flex-1 sm:min-w-0">
           <div className="flex gap-2 items-stretch">
             <div className="grid grid-rows-7 gap-1.5 text-[10px] font-semibold text-slate-400 py-0.5">
               {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((d) => (
@@ -323,8 +325,10 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
               })}
             </div>
           </div>
+            </div>
+          </div>
 
-          <div className="mt-3 min-h-[36px] rounded-xl bg-slate-50 dark:bg-slate-900/70 px-3 py-2 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-3 min-h-[36px] rounded-xl bg-slate-50 dark:bg-slate-900/70 px-3 py-2 text-[13px] text-slate-600 dark:text-slate-300 sm:text-xs">
             {hoveredDay ? (
               <span>
                 <strong>{hoveredDay.vietnameseDate}:</strong>{" "}
@@ -346,16 +350,16 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
           </div>
         </div>
 
-        <div className="glass-card rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+        <div className="glass-card min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               Biểu Đồ XP {chartRange} Ngày Gần Nhất
             </h3>
             <div className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setChartRange(7)}
-                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                className={`min-h-[40px] rounded-lg px-3 py-1 font-semibold transition ${
                   chartRange === 7
                     ? "bg-violet-600 text-white"
                     : "text-slate-600 dark:text-slate-300"
@@ -366,7 +370,7 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
               <button
                 type="button"
                 onClick={() => setChartRange(30)}
-                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                className={`min-h-[40px] rounded-lg px-3 py-1 font-semibold transition ${
                   chartRange === 30
                     ? "bg-violet-600 text-white"
                     : "text-slate-600 dark:text-slate-300"
@@ -408,8 +412,8 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
       </div>
 
       {/* Streak Challenges */}
-      <div className="glass-card rounded-3xl p-6">
-        <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white mb-4">
+      <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+        <h3 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white mb-4 sm:text-lg">
           <Flame className="h-5 w-5 text-orange-500" /> Thử Thách Chuỗi Ngày
         </h3>
         <div className="grid gap-4 md:grid-cols-3">
@@ -459,9 +463,9 @@ export function RpgDashboardTab({ state }: RpgDashboardTabProps) {
       </div>
 
       {/* 20 Badges Showcase */}
-      <div className="glass-card rounded-3xl p-6">
+      <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
             <Award className="h-5 w-5 text-violet-500" /> Bộ Sưu Tập Huy Hiệu (
             {unlockedCount}/{badges.length})
           </h3>

@@ -1,9 +1,9 @@
-import { handleApi } from "@/lib/apiUtils";
+import { handleAuthedApi } from "@/lib/apiUtils";
 import { updateUserSettings } from "@/lib/missionService";
 import type { CategoryId, Difficulty } from "@/types/idea";
 
 export async function POST(req: Request) {
-  return handleApi(async () => {
+  return handleAuthedApi(async (userId) => {
     const body = (await req.json().catch(() => ({}))) as {
       priorityCategories?: CategoryId[];
       maxDifficulty?: Difficulty;
@@ -15,6 +15,6 @@ export async function POST(req: Request) {
       effectsEnabled?: boolean;
       darkMode?: boolean;
     };
-    return updateUserSettings(body);
+    return updateUserSettings(userId, body);
   });
 }

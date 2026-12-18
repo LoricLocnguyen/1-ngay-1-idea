@@ -1,6 +1,6 @@
-import { handleApi } from "@/lib/apiUtils";
+import { handleAuthedApi } from "@/lib/apiUtils";
 import { resetAllProgress } from "@/lib/missionService";
 
 export async function POST() {
-  return handleApi(() => resetAllProgress());
+  return handleAuthedApi((userId) => resetAllProgress(userId));
 }

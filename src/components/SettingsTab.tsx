@@ -123,9 +123,9 @@ export function SettingsTab({
   return (
     <div className="space-y-6">
       {/* Personalization Preferences */}
-      <div className="glass-card rounded-3xl p-6 space-y-6">
+      <div className="glass-card rounded-2xl p-4 space-y-6 sm:rounded-3xl sm:p-6">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+          <h2 className="flex flex-wrap items-center gap-2 font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
             <Sliders className="h-6 w-6 text-violet-500" /> Cá Nhân Hoá Nhiệm Vụ
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -149,7 +149,7 @@ export function SettingsTab({
                   type="button"
                   disabled={busy || limitReached}
                   onClick={() => togglePriorityCategory(cat.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold transition ${
                     selected
                       ? "border-violet-500 bg-violet-600 text-white shadow-sm"
                       : limitReached
@@ -179,7 +179,7 @@ export function SettingsTab({
                   maxDifficulty: e.target.value as Difficulty,
                 })
               }
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-medium outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base font-medium outline-none sm:text-sm"
             >
               {(["De", "Vua", "Kho", "HuyenThoai"] as Difficulty[]).map((d) => (
                 <option key={d} value={d}>
@@ -199,7 +199,7 @@ export function SettingsTab({
               onChange={(e) =>
                 onUpdateSettings({ maxMinutes: Number(e.target.value) })
               }
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-medium outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base font-medium outline-none sm:text-sm"
             >
               <option value={5}>Tối đa 5 phút</option>
               <option value={15}>Tối đa 15 phút</option>
@@ -222,7 +222,7 @@ export function SettingsTab({
               key={key}
               type="button"
               onClick={() => onUpdateSettings({ [key]: !checked })}
-              className={`flex items-center justify-between rounded-2xl border p-3.5 text-sm font-semibold transition ${
+              className={`flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border p-3.5 text-[15px] font-semibold transition ${
                 checked
                   ? "border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300"
                   : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
@@ -244,10 +244,10 @@ export function SettingsTab({
       </div>
 
       {/* Daily Reminders */}
-      <div className="glass-card rounded-3xl p-6 space-y-4">
+      <div className="glass-card rounded-2xl p-4 space-y-4 sm:rounded-3xl sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               <Bell className="h-5 w-5 text-amber-500" /> Nhắc Nhở 3 Khung Giờ
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -256,18 +256,18 @@ export function SettingsTab({
             </p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={requestNotification}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold hover:border-violet-500"
+              className="min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-[13px] font-semibold hover:border-violet-500"
             >
               Cấp quyền thông báo
             </button>
             <button
               type="button"
               onClick={testNotification}
-              className="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-400"
+              className="min-h-[44px] rounded-xl bg-amber-500 px-3 py-2 text-[13px] font-bold text-white hover:bg-amber-400"
             >
               Gửi thử ngay
             </button>
@@ -290,7 +290,7 @@ export function SettingsTab({
                 type="time"
                 value={val}
                 onChange={(e) => onUpdateSettings({ [key]: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-base outline-none sm:text-sm"
               />
             </div>
           ))}
@@ -298,9 +298,9 @@ export function SettingsTab({
       </div>
 
       {/* Day Simulation & Testing Lab */}
-      <div className="glass-card rounded-3xl p-6 space-y-4 border-amber-500/30">
+      <div className="glass-card rounded-2xl p-4 space-y-4 border-amber-500/30 sm:rounded-3xl sm:p-6">
         <div>
-          <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
             <FlaskConical className="h-5 w-5 text-amber-500" /> Phòng Thí Nghiệm
             & Mô Phỏng Ngày
           </h3>
@@ -318,7 +318,7 @@ export function SettingsTab({
             type="button"
             disabled={busy}
             onClick={() => onSimulateDay("next_day")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 py-2 text-xs font-semibold text-violet-700 dark:text-violet-300 hover:bg-violet-500/20"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 py-2 text-[13px] font-semibold text-violet-700 dark:text-violet-300 hover:bg-violet-500/20"
           >
             <FastForward className="h-4 w-4" /> +1 Ngày tiếp theo
           </button>
@@ -327,7 +327,7 @@ export function SettingsTab({
             type="button"
             disabled={busy}
             onClick={() => onSimulateDay("next_sunday")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-[13px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
           >
             <Sparkles className="h-4 w-4" /> Nhảy tới Chủ Nhật (Boss 2x)
           </button>
@@ -336,7 +336,7 @@ export function SettingsTab({
             type="button"
             disabled={busy}
             onClick={() => onSimulateDay("skip_day")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/20"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-[13px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/20"
           >
             <CalendarClock className="h-4 w-4" /> Giả lập bỏ lỡ 1 ngày (Chuộc lỗi)
           </button>
@@ -346,7 +346,7 @@ export function SettingsTab({
               type="button"
               disabled={busy}
               onClick={() => onSimulateDay("reset_today")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
             >
               <RotateCcw className="h-4 w-4" /> Quay về ngày thực tế
             </button>
@@ -367,7 +367,7 @@ export function SettingsTab({
               type="button"
               disabled={busy}
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold hover:border-violet-500"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-[13px] font-semibold hover:border-violet-500"
             >
               <Download className="h-4 w-4" /> Xuất JSON
             </button>
@@ -382,7 +382,7 @@ export function SettingsTab({
               type="button"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold hover:border-violet-500"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-[13px] font-semibold hover:border-violet-500"
             >
               <Upload className="h-4 w-4" /> Nhập JSON
             </button>
@@ -397,7 +397,7 @@ export function SettingsTab({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-500/30 px-3.5 py-2 text-[13px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
             >
               <Trash2 className="h-4 w-4" /> Đặt lại toàn bộ dữ liệu
             </button>
@@ -410,14 +410,14 @@ export function SettingsTab({
                   await onResetAll();
                   setConfirmReset(false);
                 }}
-                className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                className="min-h-[44px] rounded-xl bg-rose-600 px-3.5 py-2 text-[13px] font-bold text-white hover:bg-rose-500"
               >
                 Xác nhận xoá hết
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold"
+                className="min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-[13px] font-semibold"
               >
                 Huỷ
               </button>

@@ -132,11 +132,11 @@ export function JournalHistoryTab({
       <div className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSave}
-          className="glass-card rounded-3xl p-6 space-y-4 lg:col-span-7"
+          className="glass-card min-w-0 rounded-2xl p-4 space-y-4 sm:rounded-3xl sm:p-6 lg:col-span-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+              <h2 className="flex flex-wrap items-center gap-2 font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
                 <BookOpen className="h-6 w-6 text-violet-500" />{" "}
                 {selectedDateKey === dateInfo.dateKey
                   ? "Nhật Ký Hôm Nay"
@@ -152,7 +152,7 @@ export function JournalHistoryTab({
                 <button
                   type="button"
                   onClick={() => setSelectedDateKey(dateInfo.dateKey)}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1 text-xs font-semibold hover:border-violet-500"
+                  className="min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1 text-[13px] font-semibold hover:border-violet-500"
                 >
                   Về hôm nay
                 </button>
@@ -175,7 +175,7 @@ export function JournalHistoryTab({
                 value={gratitude}
                 onChange={(e) => setGratitude(e.target.value)}
                 placeholder="Hôm nay mình biết ơn điều gì hoặc ai đã giúp mình mỉm cười?"
-                className="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-sm outline-none focus:border-violet-500"
+                className="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-base outline-none focus:border-violet-500"
               />
             </div>
 
@@ -188,14 +188,14 @@ export function JournalHistoryTab({
                 value={lesson}
                 onChange={(e) => setLesson(e.target.value)}
                 placeholder="Mình vừa học được điều gì về bản thân hoặc công việc?"
-                className="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-sm outline-none focus:border-violet-500"
+                className="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-base outline-none focus:border-violet-500"
               />
             </div>
           </div>
 
           {activeDateMission && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 px-4 py-2.5 text-xs">
-              <span className="text-slate-600 dark:text-slate-300 truncate">
+              <span className="min-w-0 flex-1 basis-52 text-slate-600 dark:text-slate-300">
                 Nhiệm vụ ngày:{" "}
                 <strong className="text-slate-900 dark:text-white">
                   {activeDateMission.idea
@@ -208,7 +208,7 @@ export function JournalHistoryTab({
               <button
                 type="button"
                 onClick={() => setSelectedMission(activeDateMission)}
-                className="inline-flex items-center gap-1 font-semibold text-violet-600 dark:text-violet-400 hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-violet-600 dark:text-violet-400 hover:underline"
               >
                 <Eye className="h-3.5 w-3.5" /> Xem chi tiết
               </button>
@@ -219,7 +219,7 @@ export function JournalHistoryTab({
             <button
               type="submit"
               disabled={busy || (!gratitude.trim() && !lesson.trim())}
-              className="inline-flex items-center gap-2 rounded-2xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-500 disabled:opacity-50 transition"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 px-5 py-2.5 text-[15px] font-bold text-white hover:bg-violet-500 disabled:opacity-50 transition sm:w-auto"
             >
               <Save className="h-4 w-4" />
               Lưu Nhật Ký
@@ -228,17 +228,18 @@ export function JournalHistoryTab({
         </form>
 
         {/* Calendar Review */}
-        <div className="glass-card rounded-3xl p-6 lg:col-span-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+        <div className="glass-card min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               <CalendarDays className="h-5 w-5 text-cyan-500" /> Lịch Nhật Ký
             </h3>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 hover:border-violet-500"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:border-violet-500"
                 title="Tháng trước"
+                aria-label="Tháng trước"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -248,8 +249,9 @@ export function JournalHistoryTab({
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 hover:border-violet-500"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:border-violet-500"
                 title="Tháng sau"
+                aria-label="Tháng sau"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -277,7 +279,7 @@ export function JournalHistoryTab({
                   type="button"
                   disabled={isFuture}
                   onClick={() => setSelectedDateKey(cell.dateKey)}
-                  className={`relative flex aspect-square flex-col items-center justify-center rounded-xl border text-xs font-semibold transition ${
+                  className={`relative flex min-h-[42px] flex-col items-center justify-center rounded-xl border text-xs font-semibold transition sm:aspect-square sm:min-h-0 ${
                     isSelected
                       ? "border-violet-600 bg-violet-600 text-white shadow-sm"
                       : isToday
@@ -313,8 +315,8 @@ export function JournalHistoryTab({
 
       {/* Past Journal Entries */}
       {journals.length > 0 && (
-        <div className="glass-card rounded-3xl p-6">
-          <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white mb-4">
+        <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+          <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white mb-4 sm:text-lg">
             <CalendarDays className="h-5 w-5 text-cyan-500" /> Các Trang Nhật Ký
             Đã Viết ({journals.length})
           </h3>
@@ -329,7 +331,7 @@ export function JournalHistoryTab({
                 <p className="text-xs font-bold text-violet-600 dark:text-violet-400">
                   {formatVietnameseDate(j.dateKey)}
                 </p>
-                <div className="mt-2 grid gap-3 sm:grid-cols-2 text-sm">
+                <div className="mt-2 grid gap-3 sm:grid-cols-2 text-[15px] sm:text-sm">
                   {j.gratitude && (
                     <div>
                       <span className="text-xs font-semibold text-rose-500">
@@ -358,10 +360,10 @@ export function JournalHistoryTab({
       )}
 
       {/* Daily Mission History */}
-      <div className="glass-card rounded-3xl p-6">
+      <div className="glass-card rounded-2xl p-4 sm:rounded-3xl sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               <History className="h-5 w-5 text-emerald-500" /> Lịch Sử Nhiệm Vụ
               Hàng Ngày ({filteredHistory.length})
             </h3>
@@ -382,7 +384,7 @@ export function JournalHistoryTab({
                 key={k}
                 type="button"
                 onClick={() => setHistoryFilter(k)}
-                className={`rounded-xl px-3 py-1.5 font-semibold transition ${
+                className={`min-h-[44px] rounded-xl px-3 py-1.5 font-semibold transition ${
                   historyFilter === k
                     ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"

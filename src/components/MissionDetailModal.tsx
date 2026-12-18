@@ -70,23 +70,25 @@ export function MissionDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-4"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 pb-5 shadow-2xl sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
           aria-label="Đóng chi tiết"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 pr-8 text-xs">
+        <div className="flex flex-wrap items-center gap-2 pr-12 text-xs">
           <span className="font-bold text-violet-600 dark:text-violet-400">
             {formatVietnameseDate(mission.dateKey)}
           </span>
@@ -105,7 +107,7 @@ export function MissionDetailModal({
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2 pr-2">
           {category && (
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${category.badgeBg}`}
@@ -133,15 +135,15 @@ export function MissionDetailModal({
           )}
         </div>
 
-        <h3 className="mt-4 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+        <h3 className="mt-4 break-words font-display text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
           {title}
         </h3>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p className="mt-2 text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
           {description}
         </p>
 
         {idea && (
-          <div className="mt-4 rounded-2xl border border-violet-500/20 bg-violet-500/10 p-4 text-sm">
+          <div className="mt-4 rounded-2xl border border-violet-500/20 bg-violet-500/10 p-4 text-[15px]">
             <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
               Vì sao điều này tốt?
             </p>

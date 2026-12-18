@@ -1,13 +1,13 @@
-import { handleApi } from "@/lib/apiUtils";
+import { handleAuthedApi } from "@/lib/apiUtils";
 import { completeDailyMission } from "@/lib/missionService";
 
 export async function POST(req: Request) {
-  return handleApi(async () => {
+  return handleAuthedApi(async (userId) => {
     const body = (await req.json().catch(() => ({}))) as {
       evidence?: string;
       moodBefore?: number;
       moodAfter?: number;
     };
-    return completeDailyMission(body);
+    return completeDailyMission(userId, body);
   });
 }

@@ -16,15 +16,15 @@ import {
 } from "@/lib/rpg";
 import type { CategoryId, Difficulty } from "@/types/idea";
 
-export async function ensureUserRecords() {
+export async function ensureUserRecords(userId: string) {
   const clock = getBangkokClock();
 
-  // Upsert so the first request on an empty database never fails on a race
+  // Upsert so the first request for a user never fails on a race
   const profile = await prisma.userProfile.upsert({
-    where: { id: "default" },
+    where: { userId },
     update: {},
     create: {
-      id: "default",
+      userId,
       xp: 0,
       level: 1,
       currentStreak: 0,
@@ -36,10 +36,10 @@ export async function ensureUserRecords() {
   });
 
   const settings = await prisma.userSettings.upsert({
-    where: { id: "default" },
+    where: { userId },
     update: {},
     create: {
-      id: "default",
+      userId,
       priorityCategories: "[]",
       maxDifficulty: "HuyenThoai",
       maxMinutes: 60,
@@ -53,6 +53,7 @@ export async function ensureUserRecords() {
   });
 
   const existingStats = await prisma.categoryStat.findMany({
+    where: { userId },
     select: { categoryId: true },
   });
   if (existingStats.length < CATEGORIES.length) {
@@ -60,9 +61,9 @@ export async function ensureUserRecords() {
     for (const cat of CATEGORIES) {
       if (!existingIds.has(cat.id)) {
         await prisma.categoryStat.upsert({
-          where: { categoryId: cat.id },
+          where: { userId_categoryId: { userId, categoryId: cat.id } },
           update: {},
-          create: { categoryId: cat.id, xp: 0, completedCount: 0 },
+          create: { userId, categoryId: cat.id, xp: 0, completedCount: 0 },
         });
       }
     }
@@ -72,14 +73,14 @@ export async function ensureUserRecords() {
 }
 
 /**
- * Checks rollover when entering a new Asia/Bangkok day:
+ * Checks rollover when entering a new Asia/Bangkok day for one user:
  * - Any past PENDING/IN_PROGRESS daily mission becomes MISSED
  * - Streak breaks if yesterday wasn't COMPLETED (when user previously had a streak)
  * - Redemption flag activates if a past mission was MISSED or a day was skipped after starting
  * - Weekly reroll ticket resets to 1 at the start of each ISO week
  */
-export async function processDayRollover() {
-  const { profile, settings } = await ensureUserRecords();
+export async function processDayRollover(userId: string) {
+  const { profile, settings } = await ensureUserRecords(userId);
   const clock = getBangkokClock(profile.simulatedDate);
   const todayKey = clock.dateKey;
   const yesterdayKey = addDaysToDateKey(todayKey, -1);
@@ -87,6 +88,7 @@ export async function processDayRollover() {
   // 1. Mark any past unfinished missions as MISSED
   const pastUnfinished = await prisma.dailyMission.findMany({
     where: {
+      userId,
       dateKey: { lt: todayKey },
       status: { in: ["PENDING", "IN_PROGRESS"] },
     },
@@ -97,6 +99,7 @@ export async function processDayRollover() {
     missedDetected = true;
     await prisma.dailyMission.updateMany({
       where: {
+        userId,
         id: { in: pastUnfinished.map((m) => m.id) },
       },
       data: {
@@ -107,10 +110,10 @@ export async function processDayRollover() {
 
   // 2. Check streak continuity & weekly ticket reset
   const yesterdayMission = await prisma.dailyMission.findUnique({
-    where: { dateKey: yesterdayKey },
+    where: { userId_dateKey: { userId, dateKey: yesterdayKey } },
   });
   const todayMission = await prisma.dailyMission.findUnique({
-    where: { dateKey: todayKey },
+    where: { userId_dateKey: { userId, dateKey: todayKey } },
   });
 
   let currentStreak = profile.currentStreak;
@@ -148,7 +151,7 @@ export async function processDayRollover() {
 
   const updatedProfile = needsUpdate
     ? await prisma.userProfile.update({
-        where: { id: "default" },
+        where: { userId },
         data: {
           currentStreak,
           redemptionPending,
@@ -161,19 +164,20 @@ export async function processDayRollover() {
   return { profile: updatedProfile, settings, clock };
 }
 
-export async function evaluateAndUnlockBadges() {
+export async function evaluateAndUnlockBadges(userId: string) {
   const [profile, allMissions, journalCount, freeCompletedCount, catStats, unlockedRows] =
     await Promise.all([
-      prisma.userProfile.findUnique({ where: { id: "default" } }),
-      prisma.dailyMission.findMany({ where: { status: "COMPLETED" } }),
+      prisma.userProfile.findUnique({ where: { userId } }),
+      prisma.dailyMission.findMany({ where: { userId, status: "COMPLETED" } }),
       prisma.journalEntry.count({
         where: {
+          userId,
           OR: [{ gratitude: { not: "" } }, { lesson: { not: "" } }],
         },
       }),
-      prisma.freeRandomLog.count({ where: { status: "COMPLETED" } }),
-      prisma.categoryStat.findMany(),
-      prisma.unlockedBadge.findMany(),
+      prisma.freeRandomLog.count({ where: { userId, status: "COMPLETED" } }),
+      prisma.categoryStat.findMany({ where: { userId } }),
+      prisma.unlockedBadge.findMany({ where: { userId } }),
     ]);
 
   const categoryCounts = Object.fromEntries(
@@ -212,8 +216,10 @@ export async function evaluateAndUnlockBadges() {
   for (const badge of ALL_BADGES) {
     const prog = badge.getProgress(ctx);
     if (prog >= badge.target && !unlockedMap.has(badge.id)) {
-      await prisma.unlockedBadge.create({
-        data: { badgeId: badge.id },
+      await prisma.unlockedBadge.upsert({
+        where: { userId_badgeId: { userId, badgeId: badge.id } },
+        update: {},
+        create: { userId, badgeId: badge.id },
       });
       unlockedMap.set(badge.id, new Date());
       newlyUnlockedIds.push(badge.id);
@@ -240,8 +246,8 @@ export async function evaluateAndUnlockBadges() {
   return { badges, newlyUnlockedIds };
 }
 
-export async function getFullAppState() {
-  const { profile, settings, clock } = await processDayRollover();
+export async function getFullAppState(userId: string) {
+  const { profile, settings, clock } = await processDayRollover(userId);
 
   const [
     missions,
@@ -252,16 +258,16 @@ export async function getFullAppState() {
     freeCompletedCount,
     badgeResult,
   ] = await Promise.all([
-    prisma.dailyMission.findMany({ orderBy: { dateKey: "desc" } }),
-    prisma.categoryStat.findMany(),
-    prisma.ideaPreference.findMany(),
-    prisma.journalEntry.findMany({ orderBy: { dateKey: "desc" } }),
+    prisma.dailyMission.findMany({ where: { userId }, orderBy: { dateKey: "desc" } }),
+    prisma.categoryStat.findMany({ where: { userId } }),
+    prisma.ideaPreference.findMany({ where: { userId } }),
+    prisma.journalEntry.findMany({ where: { userId }, orderBy: { dateKey: "desc" } }),
     prisma.freeRandomLog.findFirst({
-      where: { status: "ACTIVE" },
+      where: { userId, status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.freeRandomLog.count({ where: { status: "COMPLETED" } }),
-    evaluateAndUnlockBadges(),
+    prisma.freeRandomLog.count({ where: { userId, status: "COMPLETED" } }),
+    evaluateAndUnlockBadges(userId),
   ]);
 
   const todayRow = missions.find((m) => m.dateKey === clock.dateKey) ?? null;
@@ -299,6 +305,7 @@ export async function getFullAppState() {
       if (!missionByDate.has(cursor)) {
         const missedEntry: (typeof hydratedMissions)[number] = {
           id: `missed-${cursor}`,
+          userId,
           dateKey: cursor,
           ideaId: "",
           isEasierVersion: false,
@@ -339,7 +346,7 @@ export async function getFullAppState() {
     .reduce((sum, m) => sum + m.xpEarned, 0);
 
   const freeLogsCompleted = await prisma.freeRandomLog.findMany({
-    where: { status: "COMPLETED" },
+    where: { userId, status: "COMPLETED" },
   });
   const todayFreeXp = freeLogsCompleted
     .filter((f) => f.completedAt && formatBangkokDateKey(f.completedAt) === clock.dateKey)
@@ -449,5 +456,107 @@ export async function getFullAppState() {
     markedDoneIds,
     journals,
     activeFreeRandom: hydratedFreeRandom,
+  };
+}
+
+/**
+ * Read-only state for visitors who are not signed in.
+ * It never creates database rows and never exposes another user's data.
+ */
+export function getAnonymousAppState() {
+  const clock = getBangkokClock();
+  const levelInfo = computeLevelInfo(0);
+  const challenges = buildStreakChallenges(0, 0);
+  const startOfWeekDaysBack = (clock.dayOfWeek + 6) % 7;
+  const weekStartKey = addDaysToDateKey(clock.dateKey, -startOfWeekDaysBack);
+  const gridEndKey = clock.isSunday
+    ? addDaysToDateKey(weekStartKey, 13)
+    : addDaysToDateKey(weekStartKey, 6);
+  const now = new Date();
+
+  return {
+    dateInfo: {
+      ...clock,
+      vietnameseDate: formatVietnameseDate(clock.dateKey),
+      isSimulated: false,
+    },
+    profile: {
+      userId: "",
+      xp: 0,
+      level: 1,
+      currentStreak: 0,
+      longestStreak: 0,
+      weeklyRerollTickets: 0,
+      lastTicketWeek: "",
+      redemptionPending: false,
+      lastActiveDate: null,
+      simulatedDate: null,
+      createdAt: now,
+      updatedAt: now,
+      levelInfo,
+      xpToday: 0,
+      xpThisWeek: 0,
+      completedTotalCount: 0,
+      totalCatalogIdeas: ALL_IDEAS.length,
+      journeyPercent: 0,
+      freeCompletedCount: 0,
+    },
+    settings: {
+      priorityCategories: [] as CategoryId[],
+      maxDifficulty: "HuyenThoai" as Difficulty,
+      maxMinutes: 60,
+      morningReminder: "08:00",
+      noonReminder: "12:30",
+      eveningReminder: "20:30",
+      soundEnabled: true,
+      effectsEnabled: true,
+      darkMode: false,
+    },
+    todayMission: null,
+    history: [],
+    categoryStats: CATEGORIES.map((c) => ({
+      userId: "",
+      categoryId: c.id,
+      xp: 0,
+      completedCount: 0,
+    })),
+    badges: ALL_BADGES.map((b) => ({
+      id: b.id,
+      name: b.name,
+      description: b.description,
+      conditionText: b.conditionText,
+      icon: b.icon,
+      color: b.color,
+      target: b.target,
+      progress: 0,
+      unlocked: false,
+      unlockedAt: null,
+    })),
+    challenges,
+    last30Days: Array.from({ length: 30 }, (_, idx) => {
+      const dk = addDaysToDateKey(clock.dateKey, idx - 29);
+      return {
+        dateKey: dk,
+        label: `${dk.slice(8, 10)}/${dk.slice(5, 7)}`,
+        xp: 0,
+        completed: 0,
+        status: "NONE",
+      };
+    }),
+    heatmapDays: Array.from({ length: 84 }, (_, idx) => {
+      const dk = addDaysToDateKey(gridEndKey, idx - 83);
+      const isFuture = dk > clock.dateKey;
+      return {
+        dateKey: dk,
+        vietnameseDate: formatVietnameseDate(dk),
+        status: isFuture ? "UPCOMING" : "NONE",
+        xpEarned: 0,
+        ideaTitle: null,
+      };
+    }),
+    favoriteIds: [] as string[],
+    markedDoneIds: [] as string[],
+    journals: [],
+    activeFreeRandom: null,
   };
 }

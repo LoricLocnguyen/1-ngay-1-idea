@@ -19,19 +19,19 @@ function parsePriorityCategories(raw: string): CategoryId[] {
   }
 }
 
-async function buildSelectionSets(todayKey: string) {
+async function buildSelectionSets(userId: string, todayKey: string) {
   const windowStart = addDaysToDateKey(todayKey, -180);
   const [recentMissions, completedMissions, markedDonePrefs] = await Promise.all([
     prisma.dailyMission.findMany({
-      where: { dateKey: { gte: windowStart } },
+      where: { userId, dateKey: { gte: windowStart } },
       select: { ideaId: true },
     }),
     prisma.dailyMission.findMany({
-      where: { status: "COMPLETED" },
+      where: { userId, status: "COMPLETED" },
       select: { ideaId: true },
     }),
     prisma.ideaPreference.findMany({
-      where: { isMarkedDone: true },
+      where: { userId, isMarkedDone: true },
       select: { ideaId: true },
     }),
   ]);
@@ -45,18 +45,18 @@ async function buildSelectionSets(todayKey: string) {
   return { recentIdeaIds180Days, completedIdeaIdsEver };
 }
 
-export async function drawDailyMission() {
-  const { profile, settings, clock } = await processDayRollover();
+export async function drawDailyMission(userId: string) {
+  const { profile, settings, clock } = await processDayRollover(userId);
 
   const existing = await prisma.dailyMission.findUnique({
-    where: { dateKey: clock.dateKey },
+    where: { userId_dateKey: { userId, dateKey: clock.dateKey } },
   });
   if (existing) {
-    return getFullAppState();
+    return getFullAppState(userId);
   }
 
   const { recentIdeaIds180Days, completedIdeaIdsEver } =
-    await buildSelectionSets(clock.dateKey);
+    await buildSelectionSets(userId, clock.dateKey);
 
   const idea = selectDailyIdea({
     recentIdeaIds180Days,
@@ -74,6 +74,7 @@ export async function drawDailyMission() {
 
   await prisma.dailyMission.create({
     data: {
+      userId,
       dateKey: clock.dateKey,
       ideaId: idea.id,
       isEasierVersion: false,
@@ -85,13 +86,13 @@ export async function drawDailyMission() {
     },
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function rerollDailyMission() {
-  const { profile, settings, clock } = await processDayRollover();
+export async function rerollDailyMission(userId: string) {
+  const { profile, settings, clock } = await processDayRollover(userId);
   const existing = await prisma.dailyMission.findUnique({
-    where: { dateKey: clock.dateKey },
+    where: { userId_dateKey: { userId, dateKey: clock.dateKey } },
   });
 
   if (!existing) {
@@ -105,7 +106,7 @@ export async function rerollDailyMission() {
   }
 
   const { recentIdeaIds180Days, completedIdeaIdsEver } =
-    await buildSelectionSets(clock.dateKey);
+    await buildSelectionSets(userId, clock.dateKey);
 
   const newIdea = selectDailyIdea({
     recentIdeaIds180Days,
@@ -133,18 +134,18 @@ export async function rerollDailyMission() {
       },
     }),
     prisma.userProfile.update({
-      where: { id: "default" },
+      where: { userId },
       data: { weeklyRerollTickets: { decrement: 1 } },
     }),
   ]);
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function toggleEasierDailyMission(useEasier: boolean) {
-  const { clock } = await processDayRollover();
+export async function toggleEasierDailyMission(userId: string, useEasier: boolean) {
+  const { clock } = await processDayRollover(userId);
   const existing = await prisma.dailyMission.findUnique({
-    where: { dateKey: clock.dateKey },
+    where: { userId_dateKey: { userId, dateKey: clock.dateKey } },
   });
 
   if (!existing) {
@@ -170,20 +171,20 @@ export async function toggleEasierDailyMission(useEasier: boolean) {
     },
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function startDailyMission(moodBefore?: number) {
-  const { clock } = await processDayRollover();
+export async function startDailyMission(userId: string, moodBefore?: number) {
+  const { clock } = await processDayRollover(userId);
   const existing = await prisma.dailyMission.findUnique({
-    where: { dateKey: clock.dateKey },
+    where: { userId_dateKey: { userId, dateKey: clock.dateKey } },
   });
 
   if (!existing) {
     throw new Error("Chưa có nhiệm vụ hôm nay.");
   }
   if (existing.status === "COMPLETED") {
-    return getFullAppState();
+    return getFullAppState(userId);
   }
 
   await prisma.dailyMission.update({
@@ -197,17 +198,17 @@ export async function startDailyMission(moodBefore?: number) {
     },
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function toggleDailyStep(stepIndex: number) {
+export async function toggleDailyStep(userId: string, stepIndex: number) {
   if (![0, 1, 2].includes(stepIndex)) {
     throw new Error("Chỉ số bước không hợp lệ.");
   }
 
-  const { clock } = await processDayRollover();
+  const { clock } = await processDayRollover(userId);
   const existing = await prisma.dailyMission.findUnique({
-    where: { dateKey: clock.dateKey },
+    where: { userId_dateKey: { userId, dateKey: clock.dateKey } },
   });
 
   if (!existing) {
@@ -238,17 +239,20 @@ export async function toggleDailyStep(stepIndex: number) {
     },
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function completeDailyMission(input?: {
-  evidence?: string;
-  moodBefore?: number;
-  moodAfter?: number;
-}) {
-  const { profile, clock } = await processDayRollover();
+export async function completeDailyMission(
+  userId: string,
+  input?: {
+    evidence?: string;
+    moodBefore?: number;
+    moodAfter?: number;
+  }
+) {
+  const { profile, clock } = await processDayRollover(userId);
   const existing = await prisma.dailyMission.findUnique({
-    where: { dateKey: clock.dateKey },
+    where: { userId_dateKey: { userId, dateKey: clock.dateKey } },
   });
 
   if (!existing) {
@@ -291,7 +295,7 @@ export async function completeDailyMission(input?: {
   await prisma.$transaction(async (tx) => {
     // Claim the mission atomically so two requests cannot both award XP
     const claimed = await tx.dailyMission.updateMany({
-      where: { id: existing.id, status: { not: "COMPLETED" } },
+      where: { id: existing.id, userId, status: { not: "COMPLETED" } },
       data: {
         status: "COMPLETED",
         xpEarned: xpAwarded,
@@ -308,7 +312,7 @@ export async function completeDailyMission(input?: {
     }
 
     const freshProfile = await tx.userProfile.findUniqueOrThrow({
-      where: { id: "default" },
+      where: { userId },
     });
     const newStreak = freshProfile.currentStreak + 1;
     const newLongestStreak = Math.max(freshProfile.longestStreak, newStreak);
@@ -316,7 +320,7 @@ export async function completeDailyMission(input?: {
     newLevelInfo = computeLevelInfo(newTotalXp);
 
     await tx.userProfile.update({
-      where: { id: "default" },
+      where: { userId },
       data: {
         xp: newTotalXp,
         level: newLevelInfo.level,
@@ -327,8 +331,9 @@ export async function completeDailyMission(input?: {
       },
     });
     await tx.categoryStat.upsert({
-      where: { categoryId: idea.categoryId },
+      where: { userId_categoryId: { userId, categoryId: idea.categoryId } },
       create: {
+        userId,
         categoryId: idea.categoryId,
         xp: xpAwarded,
         completedCount: 1,
@@ -340,8 +345,8 @@ export async function completeDailyMission(input?: {
     });
   });
 
-  const { newlyUnlockedIds } = await evaluateAndUnlockBadges();
-  const state = await getFullAppState();
+  const { newlyUnlockedIds } = await evaluateAndUnlockBadges(userId);
+  const state = await getFullAppState(userId);
 
   return {
     state,
@@ -352,17 +357,17 @@ export async function completeDailyMission(input?: {
   };
 }
 
-export async function spinFreeRandom(mood?: MoodPreset | null) {
-  await processDayRollover();
+export async function spinFreeRandom(userId: string, mood?: MoodPreset | null) {
+  await processDayRollover(userId);
 
   const currentActive = await prisma.freeRandomLog.findFirst({
-    where: { status: "ACTIVE" },
+    where: { userId, status: "ACTIVE" },
     orderBy: { createdAt: "desc" },
   });
 
   if (currentActive) {
     await prisma.freeRandomLog.deleteMany({
-      where: { status: "ACTIVE" },
+      where: { userId, status: "ACTIVE" },
     });
   }
 
@@ -370,22 +375,23 @@ export async function spinFreeRandom(mood?: MoodPreset | null) {
 
   await prisma.freeRandomLog.create({
     data: {
+      userId,
       ideaId: idea.id,
       moodFilter: mood ?? null,
       status: "ACTIVE",
     },
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function completeFreeRandom(logId?: string) {
-  const { profile } = await processDayRollover();
+export async function completeFreeRandom(userId: string, logId?: string) {
+  const { profile } = await processDayRollover(userId);
 
   const activeLog = logId
-    ? await prisma.freeRandomLog.findUnique({ where: { id: logId } })
+    ? await prisma.freeRandomLog.findFirst({ where: { id: logId, userId } })
     : await prisma.freeRandomLog.findFirst({
-        where: { status: "ACTIVE" },
+        where: { userId, status: "ACTIVE" },
         orderBy: { createdAt: "desc" },
       });
 
@@ -405,7 +411,7 @@ export async function completeFreeRandom(logId?: string) {
   await prisma.$transaction(async (tx) => {
     // Claim the free random log atomically so it can only be completed once
     const claimed = await tx.freeRandomLog.updateMany({
-      where: { id: activeLog.id, status: "ACTIVE" },
+      where: { id: activeLog.id, userId, status: "ACTIVE" },
       data: {
         status: "COMPLETED",
         xpEarned: xpAwarded,
@@ -417,21 +423,22 @@ export async function completeFreeRandom(logId?: string) {
     }
 
     const freshProfile = await tx.userProfile.findUniqueOrThrow({
-      where: { id: "default" },
+      where: { userId },
     });
     const newTotalXp = freshProfile.xp + xpAwarded;
     newLevelInfo = computeLevelInfo(newTotalXp);
 
     await tx.userProfile.update({
-      where: { id: "default" },
+      where: { userId },
       data: {
         xp: newTotalXp,
         level: newLevelInfo.level,
       },
     });
     await tx.categoryStat.upsert({
-      where: { categoryId: idea.categoryId },
+      where: { userId_categoryId: { userId, categoryId: idea.categoryId } },
       create: {
+        userId,
         categoryId: idea.categoryId,
         xp: xpAwarded,
         completedCount: 1,
@@ -443,8 +450,8 @@ export async function completeFreeRandom(logId?: string) {
     });
   });
 
-  const { newlyUnlockedIds } = await evaluateAndUnlockBadges();
-  const state = await getFullAppState();
+  const { newlyUnlockedIds } = await evaluateAndUnlockBadges(userId);
+  const state = await getFullAppState(userId);
 
   return {
     state,
@@ -455,20 +462,24 @@ export async function completeFreeRandom(logId?: string) {
   };
 }
 
-export async function saveJournalEntry(input: {
-  dateKey?: string;
-  gratitude: string;
-  lesson: string;
-}) {
-  const { clock } = await processDayRollover();
+export async function saveJournalEntry(
+  userId: string,
+  input: {
+    dateKey?: string;
+    gratitude: string;
+    lesson: string;
+  }
+) {
+  const { clock } = await processDayRollover(userId);
   const targetDateKey =
     input.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(input.dateKey)
       ? input.dateKey
       : clock.dateKey;
 
   await prisma.journalEntry.upsert({
-    where: { dateKey: targetDateKey },
+    where: { userId_dateKey: { userId, dateKey: targetDateKey } },
     create: {
+      userId,
       dateKey: targetDateKey,
       gratitude: input.gratitude.trim(),
       lesson: input.lesson.trim(),
@@ -479,13 +490,14 @@ export async function saveJournalEntry(input: {
     },
   });
 
-  const { newlyUnlockedIds } = await evaluateAndUnlockBadges();
-  const state = await getFullAppState();
+  const { newlyUnlockedIds } = await evaluateAndUnlockBadges(userId);
+  const state = await getFullAppState(userId);
 
   return { state, newlyUnlockedIds };
 }
 
 export async function toggleIdeaPreference(
+  userId: string,
   ideaId: string,
   field: "isFavorite" | "isMarkedDone"
 ) {
@@ -494,12 +506,13 @@ export async function toggleIdeaPreference(
   }
 
   const existing = await prisma.ideaPreference.findUnique({
-    where: { ideaId },
+    where: { userId_ideaId: { userId, ideaId } },
   });
 
   if (!existing) {
     await prisma.ideaPreference.create({
       data: {
+        userId,
         ideaId,
         isFavorite: field === "isFavorite",
         isMarkedDone: field === "isMarkedDone",
@@ -507,28 +520,31 @@ export async function toggleIdeaPreference(
     });
   } else {
     await prisma.ideaPreference.update({
-      where: { ideaId },
+      where: { userId_ideaId: { userId, ideaId } },
       data: {
         [field]: !existing[field],
       },
     });
   }
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function updateUserSettings(patch: {
-  priorityCategories?: CategoryId[];
-  maxDifficulty?: Difficulty;
-  maxMinutes?: number;
-  morningReminder?: string;
-  noonReminder?: string;
-  eveningReminder?: string;
-  soundEnabled?: boolean;
-  effectsEnabled?: boolean;
-  darkMode?: boolean;
-}) {
-  await processDayRollover();
+export async function updateUserSettings(
+  userId: string,
+  patch: {
+    priorityCategories?: CategoryId[];
+    maxDifficulty?: Difficulty;
+    maxMinutes?: number;
+    morningReminder?: string;
+    noonReminder?: string;
+    eveningReminder?: string;
+    soundEnabled?: boolean;
+    effectsEnabled?: boolean;
+    darkMode?: boolean;
+  }
+) {
+  await processDayRollover(userId);
 
   const data: Record<string, unknown> = {};
   if (Array.isArray(patch.priorityCategories)) {
@@ -544,17 +560,18 @@ export async function updateUserSettings(patch: {
   if (typeof patch.darkMode === "boolean") data.darkMode = patch.darkMode;
 
   await prisma.userSettings.update({
-    where: { id: "default" },
+    where: { userId },
     data,
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
 export async function simulateDayAction(
+  userId: string,
   action: "next_day" | "next_sunday" | "skip_day" | "reset_today"
 ) {
-  const { profile, clock } = await processDayRollover();
+  const { profile, clock } = await processDayRollover(userId);
 
   let newSimulatedDate: string | null = profile.simulatedDate ?? null;
   if (action === "next_day") {
@@ -569,30 +586,30 @@ export async function simulateDayAction(
   }
 
   await prisma.userProfile.update({
-    where: { id: "default" },
+    where: { userId },
     data: { simulatedDate: newSimulatedDate },
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function resetAllProgress() {
+export async function resetAllProgress(userId: string) {
   await prisma.$transaction([
-    prisma.dailyMission.deleteMany(),
-    prisma.freeRandomLog.deleteMany(),
-    prisma.ideaPreference.deleteMany(),
-    prisma.journalEntry.deleteMany(),
-    prisma.unlockedBadge.deleteMany(),
-    prisma.categoryStat.deleteMany(),
-    prisma.userProfile.deleteMany(),
-    prisma.userSettings.deleteMany(),
+    prisma.dailyMission.deleteMany({ where: { userId } }),
+    prisma.freeRandomLog.deleteMany({ where: { userId } }),
+    prisma.ideaPreference.deleteMany({ where: { userId } }),
+    prisma.journalEntry.deleteMany({ where: { userId } }),
+    prisma.unlockedBadge.deleteMany({ where: { userId } }),
+    prisma.categoryStat.deleteMany({ where: { userId } }),
+    prisma.userProfile.deleteMany({ where: { userId } }),
+    prisma.userSettings.deleteMany({ where: { userId } }),
   ]);
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }
 
-export async function exportBackupData() {
-  await processDayRollover();
+export async function exportBackupData(userId: string) {
+  await processDayRollover(userId);
   const [
     profile,
     settings,
@@ -603,14 +620,14 @@ export async function exportBackupData() {
     unlockedBadges,
     categoryStats,
   ] = await Promise.all([
-    prisma.userProfile.findUnique({ where: { id: "default" } }),
-    prisma.userSettings.findUnique({ where: { id: "default" } }),
-    prisma.dailyMission.findMany({ orderBy: { dateKey: "asc" } }),
-    prisma.freeRandomLog.findMany({ orderBy: { createdAt: "asc" } }),
-    prisma.ideaPreference.findMany(),
-    prisma.journalEntry.findMany({ orderBy: { dateKey: "asc" } }),
-    prisma.unlockedBadge.findMany(),
-    prisma.categoryStat.findMany(),
+    prisma.userProfile.findUnique({ where: { userId } }),
+    prisma.userSettings.findUnique({ where: { userId } }),
+    prisma.dailyMission.findMany({ where: { userId }, orderBy: { dateKey: "asc" } }),
+    prisma.freeRandomLog.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    prisma.ideaPreference.findMany({ where: { userId } }),
+    prisma.journalEntry.findMany({ where: { userId }, orderBy: { dateKey: "asc" } }),
+    prisma.unlockedBadge.findMany({ where: { userId } }),
+    prisma.categoryStat.findMany({ where: { userId } }),
   ]);
 
   return {
@@ -627,7 +644,10 @@ export async function exportBackupData() {
   };
 }
 
-export async function importBackupData(payload: Record<string, unknown>) {
+export async function importBackupData(
+  userId: string,
+  payload: Record<string, unknown>
+) {
   if (!payload || typeof payload !== "object" || payload.version !== 1) {
     throw new Error("Định dạng file sao lưu JSON không hợp lệ.");
   }
@@ -654,19 +674,19 @@ export async function importBackupData(payload: Record<string, unknown>) {
     : [];
 
   await prisma.$transaction(async (tx) => {
-    await tx.dailyMission.deleteMany();
-    await tx.freeRandomLog.deleteMany();
-    await tx.ideaPreference.deleteMany();
-    await tx.journalEntry.deleteMany();
-    await tx.unlockedBadge.deleteMany();
-    await tx.categoryStat.deleteMany();
-    await tx.userProfile.deleteMany();
-    await tx.userSettings.deleteMany();
+    await tx.dailyMission.deleteMany({ where: { userId } });
+    await tx.freeRandomLog.deleteMany({ where: { userId } });
+    await tx.ideaPreference.deleteMany({ where: { userId } });
+    await tx.journalEntry.deleteMany({ where: { userId } });
+    await tx.unlockedBadge.deleteMany({ where: { userId } });
+    await tx.categoryStat.deleteMany({ where: { userId } });
+    await tx.userProfile.deleteMany({ where: { userId } });
+    await tx.userSettings.deleteMany({ where: { userId } });
 
     if (profile) {
       await tx.userProfile.create({
         data: {
-          id: "default",
+          userId,
           xp: Number(profile.xp ?? 0),
           level: Number(profile.level ?? 1),
           currentStreak: Number(profile.currentStreak ?? 0),
@@ -683,7 +703,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
     if (settings) {
       await tx.userSettings.create({
         data: {
-          id: "default",
+          userId,
           priorityCategories: String(settings.priorityCategories ?? "[]"),
           maxDifficulty: String(settings.maxDifficulty ?? "HuyenThoai"),
           maxMinutes: Number(settings.maxMinutes ?? 60),
@@ -701,6 +721,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
       if (!m.dateKey || !m.ideaId) continue;
       await tx.dailyMission.create({
         data: {
+          userId,
           dateKey: String(m.dateKey),
           ideaId: String(m.ideaId),
           isEasierVersion: Boolean(m.isEasierVersion),
@@ -723,6 +744,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
       if (!f.ideaId) continue;
       await tx.freeRandomLog.create({
         data: {
+          userId,
           ideaId: String(f.ideaId),
           moodFilter: f.moodFilter ? String(f.moodFilter) : null,
           status: String(f.status ?? "ACTIVE"),
@@ -736,6 +758,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
       if (!p.ideaId) continue;
       await tx.ideaPreference.create({
         data: {
+          userId,
           ideaId: String(p.ideaId),
           isFavorite: Boolean(p.isFavorite),
           isMarkedDone: Boolean(p.isMarkedDone),
@@ -747,6 +770,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
       if (!j.dateKey) continue;
       await tx.journalEntry.create({
         data: {
+          userId,
           dateKey: String(j.dateKey),
           gratitude: String(j.gratitude ?? ""),
           lesson: String(j.lesson ?? ""),
@@ -758,6 +782,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
       if (!b.badgeId) continue;
       await tx.unlockedBadge.create({
         data: {
+          userId,
           badgeId: String(b.badgeId),
           unlockedAt: b.unlockedAt ? new Date(String(b.unlockedAt)) : new Date(),
         },
@@ -768,6 +793,7 @@ export async function importBackupData(payload: Record<string, unknown>) {
       if (!s.categoryId) continue;
       await tx.categoryStat.create({
         data: {
+          userId,
           categoryId: String(s.categoryId),
           xp: Number(s.xp ?? 0),
           completedCount: Number(s.completedCount ?? 0),
@@ -776,5 +802,5 @@ export async function importBackupData(payload: Record<string, unknown>) {
     }
   });
 
-  return getFullAppState();
+  return getFullAppState(userId);
 }

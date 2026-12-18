@@ -18,25 +18,30 @@ export function RewardModal({ reward, badges, onClose }: RewardModalProps) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-violet-400/40 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-violet-400/40 bg-white dark:bg-slate-900 p-5 shadow-2xl sm:p-6"
+      >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+          className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+          aria-label="Đóng"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white shadow-lg shadow-violet-500/30">
+          <div className="mb-4 mt-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white shadow-lg shadow-violet-500/30">
             <Trophy className="h-8 w-8" />
           </div>
 
-          <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
             Tuyệt vời! Hoàn thành xuất sắc!
           </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[15px] text-slate-500 dark:text-slate-400">
             Bạn vừa tích luỹ thêm kỷ luật cho phiên bản tốt hơn của chính mình.
           </p>
 
@@ -75,11 +80,11 @@ export function RewardModal({ reward, badges, onClose }: RewardModalProps) {
                   >
                     <DynamicIcon name={b.icon} className="h-5 w-5" />
                   </div>
-                  <div>
-                    <p className="font-semibold text-sm text-slate-900 dark:text-white">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
                       {b.name}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-300">
                       {b.description}
                     </p>
                   </div>
@@ -91,7 +96,7 @@ export function RewardModal({ reward, badges, onClose }: RewardModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="mt-6 w-full rounded-2xl bg-slate-900 dark:bg-white px-5 py-3 text-sm font-bold text-white dark:text-slate-900 hover:opacity-90 transition"
+            className="mt-6 min-h-[48px] w-full rounded-2xl bg-slate-900 dark:bg-white px-5 py-3 text-[15px] font-bold text-white dark:text-slate-900 hover:opacity-90 transition"
           >
             Tiếp tục hành trình
           </button>
